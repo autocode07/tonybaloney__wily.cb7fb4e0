@@ -131,7 +131,7 @@ def store(config, archiver, revision, stats):
                 stats["operator_data"][operator] = new_operator_data
 
     logger.debug(f"Creating {revision.key} output")
-    filename = root / (revision.key + ".json")
+    filename = root / ".json"
     if filename.exists():
         raise RuntimeError(f"File {filename} already exists, index may be corrupt.")
     with open(filename, "w") as out:
