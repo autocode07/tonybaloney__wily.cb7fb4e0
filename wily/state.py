@@ -180,6 +180,9 @@ class State(object):
     """
 
     def __init__(self, config, archiver=None):
+        self.index = {}
+        self.config = config
+        logger.debug(f"Initialised state indexes for archivers {self.archivers}")
         """
         Instantiate a new process state.
 
@@ -189,16 +192,13 @@ class State(object):
         :param archiver: The archiver (optional).
         :type  archiver: :class:`wily.archivers.Archiver`
         """
+        for archiver in self.archivers:
+            self.index[archiver] = Index(self.config, resolve_archiver(archiver))
+        self.default_archiver = self.archivers[0]
         if archiver:
             self.archivers = [archiver.name]
         else:
             self.archivers = cache.list_archivers(config)
-        logger.debug(f"Initialised state indexes for archivers {self.archivers}")
-        self.config = config
-        self.index = {}
-        for archiver in self.archivers:
-            self.index[archiver] = Index(self.config, resolve_archiver(archiver))
-        self.default_archiver = self.archivers[0]
 
     def ensure_exists(self):
         """Ensure that cache directory exists."""
