@@ -135,10 +135,6 @@ def resolve_operator(name):
     :param name: The name of the operator
     :return: The operator type
     """
-    if name.lower() in ALL_OPERATORS:
-        return ALL_OPERATORS[name.lower()]
-    else:
-        raise ValueError(f"Operator {name} not recognised.")
 
 
 def resolve_operators(operators):
