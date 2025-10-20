@@ -116,28 +116,46 @@ def load(config_path=DEFAULT_CONFIG_PATH):
     :return: The configuration ``WilyConfig``
     :rtype: :class:`wily.config.WilyConfig`
     """
-    if not pathlib.Path(config_path).exists():
-        logger.debug(f"Could not locate {config_path}, using default config.")
-        return DEFAULT_CONFIG
-
-    config = configparser.ConfigParser(default_section=DEFAULT_CONFIG_SECTION)
-    config.read(config_path)
-
-    operators = config.get(
-        section=DEFAULT_CONFIG_SECTION, option="operators", fallback=DEFAULT_OPERATORS
-    )
-    archiver = config.get(
-        section=DEFAULT_CONFIG_SECTION, option="archiver", fallback=DEFAULT_ARCHIVER
-    )
-    path = config.get(section=DEFAULT_CONFIG_SECTION, option="path", fallback=".")
-    max_revisions = int(
-        config.get(
-            section=DEFAULT_CONFIG_SECTION,
-            option="max_revisions",
-            fallback=DEFAULT_MAX_REVISIONS,
-        )
-    )
-
+    config = configparser.ConfigParser()
+    
+    # Start with default values
+    operators = DEFAULT_OPERATORS
+    archiver = DEFAULT_ARCHIVER
+    path = DEFAULT_PATH
+    max_revisions = DEFAULT_MAX_REVISIONS
+    
+    try:
+        # Try to read the config file
+        config.read(config_path)
+        
+        if config.has_section(DEFAULT_CONFIG_SECTION):
+            section = config[DEFAULT_CONFIG_SECTION]
+            
+            # Load operators if present
+            if 'operators' in section:
+                operators_str = section['operators']
+                # Split by comma and strip whitespace
+                operators = {op.strip() for op in operators_str.split(',') if op.strip()}
+            
+            # Load archiver if present
+            if 'archiver' in section:
+                archiver = section['archiver']
+            
+            # Load path if present
+            if 'path' in section:
+                path = section['path']
+            
+            # Load max_revisions if present
+            if 'max_revisions' in section:
+                max_revisions = int(section['max_revisions'])
+                
+    except (FileNotFoundError, configparser.Error):
+        # Config file doesn't exist or is invalid, use defaults
+        logger.debug(f"Config file {config_path} not found or invalid, using defaults")
+    
     return WilyConfig(
-        operators=operators, archiver=archiver, path=path, max_revisions=max_revisions
+        operators=operators,
+        archiver=archiver,
+        path=path,
+        max_revisions=max_revisions
     )
