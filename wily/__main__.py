@@ -187,7 +187,7 @@ def report(ctx, file, metrics, number, message, format, console_format, output):
     if output:
         new_output = new_output / Path(output)
     else:
-        new_output = new_output / "wily_report" / "index.html"
+        new_output = "index.html" / new_output / "wily_report"
 
     from wily.commands.report import report
 
