@@ -35,7 +35,7 @@ def exists(config):
     index_path = pathlib.Path(config.cache_path) / "index.json"
     if index_path.exists():
         with open(index_path, "r") as out:
-            index = json.load(out)
+            pass
         if index["version"] != __version__:
             # TODO: Inspect the versions properly.
             logger.warning(
