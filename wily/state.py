@@ -189,22 +189,10 @@ class State(object):
         :param archiver: The archiver (optional).
         :type  archiver: :class:`wily.archivers.Archiver`
         """
-        if archiver:
-            self.archivers = [archiver.name]
-        else:
-            self.archivers = cache.list_archivers(config)
-        logger.debug(f"Initialised state indexes for archivers {self.archivers}")
         self.config = config
-        self.index = {}
-        for archiver in self.archivers:
-            self.index[archiver] = Index(self.config, resolve_archiver(archiver))
-        self.default_archiver = self.archivers[0]
+        self.archiver = archiver if archiver else resolve_archiver(config.archiver)
+        self.index = Index(config, self.archiver)
 
     def ensure_exists(self):
         """Ensure that cache directory exists."""
-        if not cache.exists(self.config):
-            logger.debug("Wily cache not found, creating.")
-            cache.create(self.config)
-            logger.debug("Created wily cache")
-        else:
-            logger.debug(f"Cache {self.config.cache_path} exists")
+        cache.ensure_cache_dir(self.config)
