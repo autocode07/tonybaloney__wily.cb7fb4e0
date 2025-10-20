@@ -74,5 +74,35 @@ class MaintainabilityIndexOperator(BaseOperator):
         :return: The operator results.
         :rtype: ``dict``
         """
-        logger.debug("Running maintainability harvester")
-        return dict(self.harvester.results)
+        logger.debug(f"Running maintainability index harvester on {module}")
+    
+        # Use the harvester to collect MI data
+        results = {}
+    
+        try:
+            # Harvest the maintainability index data for the module
+            harvested_data = list(self.harvester.run([module]))
+        
+            # Process the harvested data
+            for item in harvested_data:
+                # Extract the module path and MI data
+                module_path = item.get('module', module)
+            
+                # Get the MI metrics from the harvested data
+                mi_value = item.get('mi', 0.0)
+                rank = item.get('rank', 'F')
+            
+                # Store results for this module/file
+                if module_path not in results:
+                    results[module_path] = {}
+            
+                # Add the metrics data
+                results[module_path]['mi'] = mi_value
+                results[module_path]['rank'] = rank
+            
+        except Exception as e:
+            logger.error(f"Error running MI harvester on {module}: {e}")
+            # Return empty results on error
+            results[module] = {'mi': 0.0, 'rank': 'F'}
+    
+        return results
