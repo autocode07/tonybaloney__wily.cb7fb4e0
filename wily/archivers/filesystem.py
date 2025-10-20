@@ -23,6 +23,7 @@ class FilesystemArchiver(BaseArchiver):
         :param config: The wily configuration
         :type  config: :class:`wily.config.WilyConfig`
         """
+        super().__init__(config)
         self.config = config
 
     def revisions(self, path, max_revisions):
