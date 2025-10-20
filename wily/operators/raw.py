@@ -58,5 +58,35 @@ class RawMetricsOperator(BaseOperator):
         :return: The operator results.
         :rtype: ``dict``
         """
-        logger.debug("Running raw harvester")
-        return dict(self.harvester.results)
+        logger.debug(f"Running raw metrics on {module}")
+        results = {}
+    
+        # Use the harvester to get raw metrics for the module
+        try:
+            raw_results = self.harvester.gobble([module])
+            for result in raw_results:
+                # Extract the metrics from the result
+                if hasattr(result, 'loc'):
+                    results[module] = {
+                        'loc': result.loc,
+                        'lloc': result.lloc, 
+                        'sloc': result.sloc,
+                        'comments': result.comments,
+                        'multi': result.multi,
+                        'blank': result.blank,
+                        'single_comments': getattr(result, 'single_comments', 0)
+                    }
+                break  # We expect only one result for the single module
+        except Exception as e:
+            logger.debug(f"Error harvesting raw metrics for {module}: {e}")
+            results[module] = {
+                'loc': 0,
+                'lloc': 0,
+                'sloc': 0, 
+                'comments': 0,
+                'multi': 0,
+                'blank': 0,
+                'single_comments': 0
+            }
+    
+        return results
