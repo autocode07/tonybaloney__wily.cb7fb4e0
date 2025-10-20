@@ -179,10 +179,6 @@ def report(ctx, file, metrics, number, message, format, console_format, output):
     if not exists(config):
         handle_no_cache(ctx)
 
-    if not metrics:
-        metrics = get_default_metrics(config)
-        logger.info(f"Using default metrics {metrics}")
-
     new_output = Path().cwd()
     if output:
         new_output = new_output / Path(output)
